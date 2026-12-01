@@ -1,5 +1,8 @@
 # Generado por NetBeans al compilar: ni en el repo ni en la entrega
 UPNAValide/build/
 UPNAValide/dist/
-# Configuración local de cada máquina (rutas, archivos abiertos, argumentos)
-UPNAValide/nbproject/private/
+# nbproject/private/ SÍ se entrega (D5) y sus argumentos (configs/) van al repo.
+# Solo se ignoran los dos archivos que NetBeans reescribe en cada máquina
+# (archivos abiertos y ruta del usuario), para que no cambien al pasar de Linux a Windows.
+UPNAValide/nbproject/private/private.xml
+UPNAValide/nbproject/private/private.properties
