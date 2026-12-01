@@ -1,0 +1,3 @@
+# No convertir finales de línea (el proyecto del profesor mezcla CRLF y LF;
+# así los archivos quedan idénticos en Linux y en Windows)
+* -text
