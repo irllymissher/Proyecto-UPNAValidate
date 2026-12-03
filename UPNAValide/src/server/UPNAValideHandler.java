@@ -1,5 +1,6 @@
 package server;
 //
+
 import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;
 import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
 import static java.net.HttpURLConnection.HTTP_OK;
@@ -31,106 +32,96 @@ import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 import xsigparser.XsignatureParser;
 //
+
 final class UPNAValideHandler implements HttpHandler {
-  
-  static private final String CLASS_NAME = UPNAValideHandler.class.getName();
-  static private final Logger LOGGER = Logger.getLogger(CLASS_NAME);
-  
-  static private final int NO_CONTENT = -1;
 
-  // Atributos de objeto:
-  // - Índice en RAM del contenido del truststore con claves públicas de docentes
-  // - Parser para procesar documentos de firma XML
-  // - Esquema para validación de estructura de documentos de firma XML
-  private final KeyStore truststore;
-  private final DocumentBuilder parser;
-  private final Schema schema;
-  
-  UPNAValideHandler (final DocumentBuilderFactory parserFactory,
-                           final Schema schema,
-                           final KeyStore truststore) throws ParserConfigurationException {
-    try {
-      this.truststore = truststore;
-      // Si la factoría no está preparada para operar con varias
-      // hebras de trabajo, habría que emplear un bloque synchronize().
-      this.parser = parserFactory.newDocumentBuilder();
-      this.schema = schema;
-    } catch (final ParserConfigurationException ex) {
-      LOGGER.warning("problema en configuración del parser");
-      LOGGER.log(Level.SEVERE, "", ex);
-      throw ex;
+    static private final String CLASS_NAME = UPNAValideHandler.class.getName();
+    static private final Logger LOGGER = Logger.getLogger(CLASS_NAME);
+
+    static private final int NO_CONTENT = -1;
+
+    // Atributos de objeto:
+    // - Índice en RAM del contenido del truststore con claves públicas de docentes
+    // - Parser para procesar documentos de firma XML
+    // - Esquema para validación de estructura de documentos de firma XML
+    private final KeyStore truststore;
+    private final DocumentBuilder parser;
+    private final Schema schema;
+
+    UPNAValideHandler(final DocumentBuilderFactory parserFactory,
+            final Schema schema,
+            final KeyStore truststore) throws ParserConfigurationException {
+        try {
+            this.truststore = truststore;
+            // Si la factoría no está preparada para operar con varias
+            // hebras de trabajo, habría que emplear un bloque synchronize().
+            this.parser = parserFactory.newDocumentBuilder();
+            this.schema = schema;
+        } catch (final ParserConfigurationException ex) {
+            LOGGER.warning("problema en configuración del parser");
+            LOGGER.log(Level.SEVERE, "", ex);
+            throw ex;
+        }
     }
-  } 
 
-  @Override
-  public void handle (final HttpExchange httpExchange) throws IOException {
+    @Override
+    public void handle(final HttpExchange httpExchange) throws IOException {
 
-    final String requestMethodName = httpExchange.getRequestMethod();    
-    if ("PUT".compareTo(requestMethodName) == 0) {
-      handlePutRequest(httpExchange);
-    } else {
-      httpExchange.sendResponseHeaders(HTTP_BAD_REQUEST, NO_CONTENT);
+        final String requestMethodName = httpExchange.getRequestMethod();
+        if ("PUT".compareTo(requestMethodName) == 0) {
+            handlePutRequest(httpExchange);
+        } else {
+            httpExchange.sendResponseHeaders(HTTP_BAD_REQUEST, NO_CONTENT);
+        }
+
     }
-    
-  } 
-  
-  private void handlePutRequest (final HttpExchange httpExchange) throws IOException {
-    
-    try (OutputStream body = httpExchange.getResponseBody();
-         DataOutputStream os = new DataOutputStream(body)) {
+
+    private void handlePutRequest(final HttpExchange httpExchange) throws IOException {
+        final boolean __PROVISIONAL_verificationResult = false;
+        final boolean verificationResult = __PROVISIONAL_verificationResult;
+        try ( OutputStream body = httpExchange.getResponseBody();  DataOutputStream os = new DataOutputStream(body)) {
+
+            LOGGER.info("recepción de documento XML de firma");
+
+            // 1: recibir el contenido del fichero de firma e instanciar objeto Document
+            // 2: verificar la estructura del documento XML; si el resultado
+            //    es negativo, se devuelve respuesta negativa y el proceso finaliza.
+            LOGGER.info("validada estructura de documento XML de firma recibido");
+
+            // 3: verificar la firma contenida en els documento XML y devolver respuesta.
+            LOGGER.log(Level.CONFIG, "Resultado de verificación de firma: {0}", verificationResult);
+
+        } catch (final IOException ex) {
+            LOGGER.log(Level.WARNING, "error de I/O en comunicación con cliente", ex);
+        }
+
+    }
+
+    private boolean validateXMLDocument(final Document document) {
+
+        // Validación del árbol DOM
+        return false;
+
+    }
+
+    private boolean verifySignature(final Document doc, final KeyStore truststore) {
         
-      LOGGER.info("recepción de documento XML de firma");
+        final String alias = "__PROVISIONAL_alias";
+        final XsignatureParser xsigParser = new XsignatureParser();
 
-      // 1: recibir el contenido del fichero de firma e instanciar objeto Document
+        // 1: obtención del elemento <XSIGNATURE>
+        // 2: obtención del alias contenido en el elemento <NID>.
+        LOGGER.log(Level.INFO, "NID: {0}", alias);
 
+        // 3: consultar si en el truststore existe una entrada con ese alias
+        LOGGER.info("NID conocido");
 
-      // 2: verificar la estructura del documento XML; si el resultado
-      //    es negativo, se devuelve respuesta negativa y el proceso finaliza.
-      
-      LOGGER.info("validada estructura de documento XML de firma recibido");
-          
-      // 3: verificar la firma contenida en els documento XML y devolver respuesta.
-      
-      LOGGER.log(Level.CONFIG, "Resultado de verificación de firma: {0}", verificationResult);
-         
-    } catch (final IOException ex) {
-      LOGGER.log(Level.WARNING, "error de I/O en comunicación con cliente", ex);
+        // 4: recuperar la clave pública asociada a ese alias
+        LOGGER.info("recuperada clave pública");
+
+        // 5: extraer el elemento <Signature> y validar con ayuda de la clave pública
+        return false;
+
     }
 
-  }
-  
-  private boolean validateXMLDocument (final Document document) {
-
-    // Validación del árbol DOM
-
-    return false;
-    
-  }
-  
-  private boolean verifySignature (final Document doc, final KeyStore truststore) {
-
-    final XsignatureParser xsigParser = new XsignatureParser();
-      
-    // 1: obtención del elemento <XSIGNATURE>
-
-      
-    // 2: obtención del alias contenido en el elemento <NID>.
-
-      
-    LOGGER.log(Level.INFO, "NID: {0}", alias);
-  
-    // 3: consultar si en el truststore existe una entrada con ese alias
-
-    LOGGER.info("NID conocido");
-      
-    // 4: recuperar la clave pública asociada a ese alias
-
-    LOGGER.info("recuperada clave pública");
-
-    // 5: extraer el elemento <Signature> y validar con ayuda de la clave pública
-
-    return false;
-    
-  }
-  
 }
