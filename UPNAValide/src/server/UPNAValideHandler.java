@@ -31,6 +31,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 import xsigparser.XsignatureParser;
+import static java.net.HttpURLConnection.HTTP_NO_CONTENT;
 //
 
 final class UPNAValideHandler implements HttpHandler {
@@ -77,19 +78,49 @@ final class UPNAValideHandler implements HttpHandler {
     }
 
     private void handlePutRequest(final HttpExchange httpExchange) throws IOException {
-        final boolean __PROVISIONAL_verificationResult = false;
-        final boolean verificationResult = __PROVISIONAL_verificationResult;
         try ( OutputStream body = httpExchange.getResponseBody();  DataOutputStream os = new DataOutputStream(body)) {
 
             LOGGER.info("recepción de documento XML de firma");
 
             // 1: recibir el contenido del fichero de firma e instanciar objeto Document
+            /**
+             * Fuentes: - XSignatureParser.parseXSignatureElement() de
+             * XMLParserExamples - Enunciado pagina 9: parse() directo del
+             * cuerpo, sin guardar en disco - Enunciado pagina 9: si hay
+             * excepcion, 204 sin contenido - synchronized que pide el
+             * comentario del constructor de UPNAValideHandler
+             */
+            final Document document;
+            try ( InputStream is = httpExchange.getRequestBody()) {
+                synchronized (parser) {
+                    document = parser.parse(is);
+                }
+            } catch (final SAXException ex) {
+                LOGGER.info("el formato del documento no es el correcto");
+                httpExchange.sendResponseHeaders(HTTP_NO_CONTENT, NO_CONTENT);
+                return;
+            } catch (final IOException ex) {
+                LOGGER.info("problema de I/O al mometno de leer documento");
+                httpExchange.sendResponseHeaders(HTTP_NO_CONTENT, NO_CONTENT);
+                return;
+            }
             // 2: verificar la estructura del documento XML; si el resultado
             //    es negativo, se devuelve respuesta negativa y el proceso finaliza.
+            
+             // Fuente: SortingHandler.handlePutRequest() de HttpsSortingService (respuesta con HTTP_OK y DataOutputStream)
+             if (!validateXMLDocument(document)) {
+                httpExchange.sendResponseHeaders(HTTP_OK, 0);
+                os.writeBoolean(false);
+                return;
+            }
             LOGGER.info("validada estructura de documento XML de firma recibido");
 
             // 3: verificar la firma contenida en els documento XML y devolver respuesta.
-            LOGGER.log(Level.CONFIG, "Resultado de verificación de firma: {0}", verificationResult);
+            // Fuente: SortingHandler.handlePutRequest() de HttpsSortingService
+            final boolean verificationResult = verifySignature(document, truststore);
+            LOGGER.log(Level.CONFIG, "Resultado de verificacion de firma: {0}", verificationResult);
+            httpExchange.sendResponseHeaders(HTTP_OK, 0);
+            os.writeBoolean(verificationResult);
 
         } catch (final IOException ex) {
             LOGGER.log(Level.WARNING, "error de I/O en comunicación con cliente", ex);
@@ -100,12 +131,29 @@ final class UPNAValideHandler implements HttpHandler {
     private boolean validateXMLDocument(final Document document) {
 
         // Validación del árbol DOM
-        return false;
+        
+        /**
+         * Fuentes:
+         *      - XSignatureParser.parseXSignatureElement() de XMLParserExamples 
+         *      - DocumentXMLVerifier.java: Validator nuevo en cada llamada 
+         *      - Teoria: Anexo 2 (documento valido frente a esquema)
+         */
+        try {
+            final Validator validator = schema.newValidator();
+            validator.validate(new DOMSource(document));
+        } catch (final SAXException ex) {
+            LOGGER.warning("problema en el formato en la estructura del fichero de firma");
+            return false;
+        } catch (final IOException ex) {
+            LOGGER.warning("problema al momento de acceder al documento con la firma");
+            return false;
+        }
+        return true;
 
     }
 
     private boolean verifySignature(final Document doc, final KeyStore truststore) {
-        
+
         final String alias = "__PROVISIONAL_alias";
         final XsignatureParser xsigParser = new XsignatureParser();
 
