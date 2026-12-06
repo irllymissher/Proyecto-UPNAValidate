@@ -12,6 +12,7 @@ import java.net.BindException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.security.KeyStore;
+import java.security.NoSuchAlgorithmException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
@@ -65,16 +66,78 @@ public final class UPNAValideServer {
             final Schema schema,
             final KeyStore keystore) throws Exception {
 
+        final DocumentBuilderFactory parserFactory;
+        final UPNAValideHandler handler;
+
         // 1: obtención de la factoría de parsers de ficheros de firma XML; hay
         //    que usar el método privado getParserFactory() definido más abajo.
+        
+        // Fuente: mismo try/catch que el constructor de UPNAValideHandler   
+        try {
+            parserFactory = getParserFactory();
+        } catch (final ParserConfigurationException e) {
+            LOGGER.warning("error en la configuracion para la factoria de los parsers");
+            LOGGER.log(Level.SEVERE, "", e);
+            throw e;
+        }
+
         // 2: instanciación del manejador de peticiones:
         // - Factoría para instanciar un parser con el que procesar el fichero de firma
         // - Esquema para validar la estructura del documento de firma recibido
         // - Keystore donde buscar la clave pública del autor/a del documento
-        // 3: configuración del servidor HTTPS
-        final HttpsServer __PROVISIONAL_httpsServer = null;
-        this.httpsServer = __PROVISIONAL_httpsServer;
+        
+        /**
+         * Fuentes:
+         *      - Teoria: Anexo 1 (new HttpVerificationHandler(keyStore, xsigSchema))
+         *      - Constructor de UPNAValideHandler
+         */
+        try {
+            handler = new UPNAValideHandler(parserFactory, schema, keystore);
+        } catch (final ParserConfigurationException e) {
+            LOGGER.warning("error eal instanciar el manejador de las petciones");
+            LOGGER.log(Level.SEVERE, "", e);
+            throw e;
+        }
 
+        // 3: configuración del servidor HTTPS
+        
+        /**
+         * Fuentes:
+         *      - sorting.service.txt y HttpsSortingService
+         *      - enunciado paginas 8 y 10
+         *      - javadoc de InetSocketAddress(int port)
+         */
+        try {
+            final InetSocketAddress hostAddress = new InetSocketAddress(port);
+            this.httpsServer = HttpsServer.create(hostAddress, 0);
+
+            final ExecutorService executor = Executors.newFixedThreadPool(nthreads);
+            httpsServer.setExecutor(executor);
+            httpsServer.createContext(ENDPOINT, handler);
+
+            final SSLContext sslContext = SSLContext.getDefault();
+            httpsServer.setHttpsConfigurator(new HttpsConfigurator(sslContext) {
+                @Override
+                public void configure(final HttpsParameters params) {
+                    final SSLContext sslContext = getSSLContext();
+                    final SSLEngine sslEngine = sslContext.createSSLEngine();
+                    final SSLParameters sslParameters = sslContext.getSupportedSSLParameters();
+
+                    params.setNeedClientAuth(false);
+                    params.setCipherSuites(sslEngine.getEnabledCipherSuites());
+                    params.setProtocols(sslEngine.getEnabledProtocols());
+                    params.setSSLParameters(sslParameters);
+                }
+            });
+            httpsServer.start();
+            LOGGER.log(Level.INFO, "servidor HTTPS activo por puerto {0}", Integer.toString(port));
+        } catch (final BindException ex) {
+            LOGGER.warning("la direccion esta en uSo");
+            throw ex;
+        } catch (final NoSuchAlgorithmException ex) {
+            LOGGER.warning("implementación de protocolo TLS/SSL no encontrada");
+            throw ex;
+        }
     }
 
     ////////////////////////////////////
