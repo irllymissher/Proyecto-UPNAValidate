@@ -32,6 +32,7 @@ import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 import xsigparser.XsignatureParser;
 import static java.net.HttpURLConnection.HTTP_NO_CONTENT;
+import java.security.cert.Certificate;
 //
 
 final class UPNAValideHandler implements HttpHandler {
@@ -85,7 +86,7 @@ final class UPNAValideHandler implements HttpHandler {
             // 1: recibir el contenido del fichero de firma e instanciar objeto Document
             /**
              * Fuentes: - XSignatureParser.parseXSignatureElement() de
-             * XMLParserExamples - Enunciado pagina 9: parse() directo del
+             * XMLParserExamples - Enunciado: parse() directo del
              * cuerpo, sin guardar en disco - Enunciado pagina 9: si hay
              * excepcion, 204 sin contenido - synchronized que pide el
              * comentario del constructor de UPNAValideHandler
@@ -106,9 +107,9 @@ final class UPNAValideHandler implements HttpHandler {
             }
             // 2: verificar la estructura del documento XML; si el resultado
             //    es negativo, se devuelve respuesta negativa y el proceso finaliza.
-            
-             // Fuente: SortingHandler.handlePutRequest() de HttpsSortingService (respuesta con HTTP_OK y DataOutputStream)
-             if (!validateXMLDocument(document)) {
+
+            // Fuente: SortingHandler.handlePutRequest() de HttpsSortingService (respuesta con HTTP_OK y DataOutputStream)
+            if (!validateXMLDocument(document)) {
                 httpExchange.sendResponseHeaders(HTTP_OK, 0);
                 os.writeBoolean(false);
                 return;
@@ -131,12 +132,10 @@ final class UPNAValideHandler implements HttpHandler {
     private boolean validateXMLDocument(final Document document) {
 
         // Validación del árbol DOM
-        
         /**
-         * Fuentes:
-         *      - XSignatureParser.parseXSignatureElement() de XMLParserExamples 
-         *      - DocumentXMLVerifier.java: Validator nuevo en cada llamada 
-         *      - Teoria: Anexo 2 (documento valido frente a esquema)
+         * Fuentes: - XSignatureParser.parseXSignatureElement() de
+         * XMLParserExamples - DocumentXMLVerifier.java: Validator nuevo en cada
+         * llamada - Teoria: Anexo 2 (documento valido frente a esquema)
          */
         try {
             final Validator validator = schema.newValidator();
@@ -154,21 +153,84 @@ final class UPNAValideHandler implements HttpHandler {
 
     private boolean verifySignature(final Document doc, final KeyStore truststore) {
 
-        final String alias = "__PROVISIONAL_alias";
+        final String alias;
         final XsignatureParser xsigParser = new XsignatureParser();
 
         // 1: obtención del elemento <XSIGNATURE>
+        // Fuente: XMLDocumentVerifier de base
+        final Element xsignature = doc.getDocumentElement();
+
         // 2: obtención del alias contenido en el elemento <NID>.
+        //Fuente: XsignatureParser.getNID() de xsigparser 
+        //(lanza IllegalArgumentException si no hay <NID>)
+        try {
+            alias = xsigParser.getNID(xsignature);
+        } catch (final IllegalArgumentException ex) {
+            LOGGER.warning("el documento de la firma no tienen ningun elemento NID");
+            return false;
+        }
         LOGGER.log(Level.INFO, "NID: {0}", alias);
 
         // 3: consultar si en el truststore existe una entrada con ese alias
+        /**
+         * Fuentes: - XMLDocumentVerifier de base: ks.getCertificate(alias) -
+         * Enunciado: NID que no esta en el truststore queda como false
+         */
+        final Certificate certificate;
+        try {
+            certificate = truststore.getCertificate(alias);
+        } catch (final KeyStoreException ex) {
+            LOGGER.warning("error con el truststore ");
+            LOGGER.log(Level.SEVERE, "", ex);
+            return false;
+        }
+        if (certificate == null) {
+            LOGGER.info("el NID es desconocido");
+            return false;
+        }
+
         LOGGER.info("NID conocido");
 
         // 4: recuperar la clave pública asociada a ese alias
+        /**
+         * Fuentes: - XMLDocumentVerifier de base: getPublicKey() - Enunciado:
+         * la clave sale del truststore, nunca de la keyinfo
+         */
+        final PublicKey publicKey = certificate.getPublicKey();
         LOGGER.info("recuperada clave pública");
 
         // 5: extraer el elemento <Signature> y validar con ayuda de la clave pública
-        return false;
+        /**
+         * Fuentes: - XMLDocumentVerifier de base - Teoria: Tema 3g (Document ->
+         * contexto -> firma -> validar)
+         */
+        final Node signatureElement;
+        try {
+            signatureElement = xsigParser.getSignature(xsignature);
+        } catch (final IllegalArgumentException ex) {
+            LOGGER.warning("el documento de la firma sin elemento Signature");
+            return false;
+        }
+
+        final DOMValidateContext valContext = new DOMValidateContext(publicKey, signatureElement);
+
+        final XMLSignature signature;
+        try {
+            final XMLSignatureFactory xmlSignatureFactory = XMLSignatureFactory.getInstance("DOM");
+            signature = xmlSignatureFactory.unmarshalXMLSignature(valContext);
+        } catch (final MarshalException ex) {
+            LOGGER.warning("error al extraer la firma del documento");
+            LOGGER.log(Level.SEVERE, "", ex);
+            return false;
+        }
+
+        try {
+            return signature.validate(valContext);
+        } catch (final XMLSignatureException ex) {
+            LOGGER.warning("error al realizar la validación de la firma");
+            LOGGER.log(Level.SEVERE, "", ex);
+            return false;
+        }
 
     }
 
