@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><XSIGNATURE>
+<URI>https://127.0.0.1:7890/valide</URI>
+<NID>5901-10</NID>
+<DIGEST-ALGORITHM>SHA3-512</DIGEST-ALGORITHM>
+<DIGEST-VALUE>OfwOyl5VWiz8/l9uCQQDJeOA/d01oVE+0ywT/uuc4+445AcjEz++tx6iMP1cOEfAVHGvWaIk3hVp9e7cjHTz6A==</DIGEST-VALUE>
+<Signature xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315#WithComments"/><SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha512"/><Reference URI=""><Transforms><Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/></Transforms><DigestMethod Algorithm="http://www.w3.org/2007/05/xmldsig-more#sha3-512"/><DigestValue>8ByMZ1AAxnXpScJLb12DPTwWPJi4INB0hAUiFutsQgP0KxwD1x2Q8LdLEECaPimNjA8ydXp1GmEk&#13;
+1buDUk0vvA==</DigestValue></Reference></SignedInfo><SignatureValue>JMAGNwn1DayHIc+mBJqM3GgHlMjUf0sAkmGLwJcN0pI2IF6wD0blQ430M9PunGfM+TRSZE52vcCN&#13;
+NhKHgDtuKDj5z87R0+WbnZqeBmegA0uinBOO391xe3XEcohznncxKBlg5jykthYykn7YXnaH2ySa&#13;
+W5MOdkF+rdC7LAspt3Cz2EYH0J3KuqNlpYVyyrzxsqiE332r+y1ZEIMEG9NTmGC/BXka3D1mpMtz&#13;
+V0zcDDMFVCntR1bt+pWhMT9qJkFbg1kf2jZbt1VW9oNXBr2UoynyYicLP3ZJfqWUu82lGRF7Ky1e&#13;
+yKm8Nbzrnhlr5lPObztfjWAcxJ69Iz52jIxw2yCqJbApbI9E8siBpKi+hvbdHmeBUbbuynO3EQUD&#13;
+AOgNvIrctHVB5aKPe4+Sy4Afa8zUckYAupmWVKCl9he2RCE7qSfzyUhWxtPvLv1wv+EUoIBJ421s&#13;
+9NW53jYsLpfcdndMYox+HKuoXLFEAe0Fz43KOJSawffXpQY3fC9cHOKnvMG3PBihx0wyR1p5zUCv&#13;
+Z8SQ6ttPStri7drk7MxlnU8xKAirfOv4KhsJyWKzycSiHZaTYBzWY6c8tr0XZhNqRCoFby409k1B&#13;
+TRopKI81e03AEXJ7rCKTMBVy0U7XmnNsM6p+1nhwKB60s5ISyeNR60hStTxAQ9wA/h7RexzJOJo=</SignatureValue><KeyInfo><KeyValue><RSAKeyValue><Modulus>xY5XGr7Sdp02xGw+ZLIz57fDgb1G3IpZD/aFpi9oQa2mmKcwA6Tuk/C4DtS3jiXJWOkRbbKtgAXx&#13;
+NIvhk5VFRTZdLLtPFWWZ39kh9TI8SM0ZBPlwxwsfSNQQY95K7gysmA3lgnhFY474TPXAYdL3lEER&#13;
+Vu6cdHsirH2cE3YFRgIyUifWm99QxFPLhnNMoS3PNFTJxVXbo5ncqK9/pXN8bxgQPOlybsjz7LZx&#13;
+WeZWJwFW38OlJf5MV6SFNRk5O00FyFvQ/obliwtSGJEpdZBO5Ccy11/h75frZR14bps4JuT4NVPU&#13;
+UNRSNdYjiCAlOculefGvJjJyl3nZk32tlcFsW3XVn0yWU3mg66lOSRpw97RIIwlVyRr5BvE3JOXy&#13;
+o6Vy8CaneGuk+upahwXnIQntCHBhoNrepCTK5NON5qV+4PsVVePYcnmeHoKdaaHtM6ba7Cp/OB3c&#13;
+9fNFRs/5Cvdgrnesy5RLbAC3qkmS2Z9zNH3lfbS5bLjlwLzYbg1bSubeyXoA4f+59r9oL2qu4mnF&#13;
+CcROJAUGuHS3DeZFK1WR82SBYnOJSfxo/EJRJwdmvLcF+qEFM+LrCnZSWKy4KbcHCBc6fYw+oGqw&#13;
+6hAZF3KOdktePq6fif7qjrv17bu1/2ApBejF1SaKOHXdCopC1gEQmGdhHXgavws4ey+fuB1Ac1E=</Modulus><Exponent>AQAB</Exponent></RSAKeyValue></KeyValue></KeyInfo></Signature></XSIGNATURE>
